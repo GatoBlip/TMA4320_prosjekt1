@@ -14,7 +14,6 @@ For å kjøre kommandoene nedenfor trenger dere også tilgang til en terminal. D
 ## Installere Python
 
 Verifiser at dere har installert Python 3.13 eller nyere på deres maskin. Dette kan dere gjøre ved å åpne terminalen og skrive `python --version` eller `python3 --version`.
-
 ```bash
 python --version
 # eller evt. (avhengig av systemet deres)
