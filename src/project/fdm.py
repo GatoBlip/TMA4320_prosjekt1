@@ -33,15 +33,14 @@ def solve_heat_equation(
 
     # Placeholder initialization — replace this with your implementation
     T = np.zeros((cfg.nt, cfg.nx, cfg.ny))
-
     A = _build_matrix(cfg, dx, dy, dt)
-    
-    T_vec = T[0].reshape(cfg.nx*cfg.ny)
 
-    for i in np.arange(cfg.nt-1):
+    T_vec = T[0].reshape(cfg.nx * cfg.ny)
+
+    for i in range(cfg.nt - 1):
         b = _build_rhs(cfg, T_vec, X, Y, dx, dy, dt, t[i+1])
-        T_vec = np.linalg.solve(A,b)
-        T[i+1] = T_vec.reshape(cfg.nx,cfg.ny)
+        T_vec = np.linalg.solve(A, b)
+        T[i+1] = T_vec.reshape(cfg.nx, cfg.ny)
 
     #######################################################################
     # Oppgave 3.2: Slutt
@@ -59,7 +58,7 @@ def _build_matrix(cfg: Config, dx: float, dy: float, dt: float) -> np.ndarray:
     ry = cfg.alpha * dt / dy**2
 
     def idx(i, j):
-        return j * cfg.nx + i
+        return j + i*cfg.ny
 
     I, J = np.meshgrid(np.arange(cfg.nx), np.arange(cfg.ny), indexing="ij")
 
