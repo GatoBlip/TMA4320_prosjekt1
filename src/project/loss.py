@@ -34,6 +34,8 @@ def data_loss(
     # Placeholder initialization — replace this with your implementation
     data_loss_val = None
 
+    
+
     #######################################################################
     # Oppgave 4.2: Slutt (se også ic_loss)
     #######################################################################
