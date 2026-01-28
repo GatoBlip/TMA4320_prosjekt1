@@ -1,9 +1,7 @@
 """Finite Difference Method solver for the 2D heat equation."""
 
 import numpy as np
-
 from .config import Config
-
 
 def solve_heat_equation(
     cfg: Config,
@@ -37,8 +35,16 @@ def solve_heat_equation(
 
     A = _build_matrix(cfg, dx, dy, dt)
     T_vec = T[0].reshape(cfg.nx*cfg.ny)
+<<<<<<< Updated upstream
     for i in range(cfg.t_min, cfg.t_max, dt):
             b = _build_rhs(cfg, T_curr, X, Y, dx, dy, dt, i)
+=======
+
+    for i in np.arange(cfg.nt-1):
+        b = _build_rhs(cfg, T_vec, X, Y, dx, dy, dt, t[i+1])
+        T_vec = np.linalg.solve(A,b)
+        T[i+1] = T_vec.reshape(cfg.nx,cfg.ny)
+>>>>>>> Stashed changes
 
     #######################################################################
     # Oppgave 3.2: Slutt
@@ -94,10 +100,10 @@ def _build_matrix(cfg: Config, dx: float, dy: float, dt: float) -> np.ndarray:
 
 def _build_rhs(cfg: Config, T_curr, X, Y, dx, dy, dt, t_next):
     """Build right-hand side for implicit system."""
-    rhs = T_curr.copy()
 
     # Heat source
-    q = np.array(cfg.heat_source(X, Y, t_next))
+    rhs = T_curr.reshape(cfg.nx, cfg.ny).copy()
+    q = np.asarray(cfg.heat_source(X, Y, t_next))
     rhs += dt * q
 
     # Robin BC contributions
@@ -110,4 +116,4 @@ def _build_rhs(cfg: Config, T_curr, X, Y, dx, dy, dt, t_next):
     rhs[:, 0] += ry * (cfg.h * dy / cfg.k) * bc_term
     rhs[:, -1] += ry * (cfg.h * dy / cfg.k) * bc_term
 
-    return rhs.flatten()
+    return rhs.ravel()
