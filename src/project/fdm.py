@@ -59,7 +59,7 @@ def _build_matrix(cfg: Config, dx: float, dy: float, dt: float) -> np.ndarray:
     ry = cfg.alpha * dt / dy**2
 
     def idx(i, j):
-        return j * cfg.nx + i
+        return j + cfg.ny*i
 
     I, J = np.meshgrid(np.arange(cfg.nx), np.arange(cfg.ny), indexing="ij")
 
