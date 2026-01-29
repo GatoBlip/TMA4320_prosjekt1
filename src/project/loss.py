@@ -33,7 +33,6 @@ def data_loss(
 
     #lar NN predikere hva temperaturen blir i alle romtidpunkt hvor vi har en sensor
     #forward tar inn en array med punkt i romtiden (et bestemt (xi,yi,ti)) og spytter ut predikert temperatur i det punktet
-
     T_pred = forward(nn_params, x, y, t, cfg)
 
     #siden vi ga x,y og t (arrayer) til forward spytter den ut predikert temperatur i rekkefølgen som den går gjennom

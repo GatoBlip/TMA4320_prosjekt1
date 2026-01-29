@@ -37,6 +37,28 @@ def train_nn(
 
     # Update the nn_params and losses dictionary
 
+    from tqdm import tqdm
+    for _ in tqdm(range(cfg.num_epochs), desc="Training NN"):
+        ic_epoch, key = sample_ic(key, cfg)
+
+        #må definere objektivfunksjonen fordi JAX forventer en funksjon for å gjøre AD (automatisk derivasjon)
+        def objective_fn(nn_params):
+            return cfg.lambda_data*data_loss(nn_params, sensor_data, cfg) + cfg.lambda_ic*ic_loss(nn_params, ic_epoch, cfg)
+        value, grads = jax.value_and_grad(objective_fn)(nn_params)
+
+
+        # adam_state: vekter som oppdateres for hvert steg
+        # grads: gradienten av loss_fn med respekt til nn_params
+        nn_params, adam_state = adam_step(nn_params, grads, adam_state, lr=cfg.learning_rate)
+
+
+        data_val = data_loss(nn_params, sensor_data, cfg)
+        ic_val = ic_loss(nn_params, ic_epoch, cfg)
+
+        losses["total"].append(float(value))
+        losses["data"].append(float(data_val))
+        losses["ic"].append(float(ic_val))
+
     #######################################################################
     # Oppgave 4.3: Slutt
     #######################################################################
