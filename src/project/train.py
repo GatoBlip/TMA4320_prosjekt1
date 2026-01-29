@@ -124,7 +124,40 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
     # Oppgave 5.3: Start
     #######################################################################
 
-    # Update the nn_params and losses dictionary
+    def train_step(pinn_params, opt_state, ic_epoch, bc_epoch):
+        def objective_fn(pinn_params):
+            data_val = data_loss(pinn_params["nn"], sensor_data, cfg)
+            ic_val   = ic_loss(pinn_params["nn"], ic_epoch, cfg)
+            bc_val = bc_loss(pinn_params, bc_epoch, cfg)
+            pde_val = physics_loss(pinn_params, interior_epoch, cfg)
+            total    = cfg.lambda_data * data_val + cfg.lambda_ic * ic_val + cfg.lambda_physics*pde_val + cfg.lambda_bc*bc_val
+            return total, (data_val, ic_val, bc_val, pde_val)
+
+        #Jax bruker her automatisk derivasjon
+        (value, (data_val, ic_val, bc_val, pde_val)), grads = jax.value_and_grad(objective_fn, has_aux=True)(pinn_params)
+
+        #adams algoritme, hva enn nå det er
+        pinn_params, opt_state = adam_step(pinn_params, grads, opt_state, lr=cfg.learning_rate)
+
+
+        return pinn_params, opt_state, value, data_val, ic_val, bc_val, pde_val
+
+
+    train_step_jit = jax.jit(train_step)
+
+    for _ in tqdm(range(cfg.num_epochs), desc="Training PINN"):
+        # Sample IC points OUTSIDE jit (QMC uses Python int/seed)
+        interior_epoch, key = sample_interior(key, cfg)
+        ic_epoch, key = sample_ic(key, cfg)
+        bc_epoch, key = sample_bc(key, cfg)
+
+        pinn_params, opt_state, value, data_val, ic_val, bc_val, pde_val = train_step_jit(pinn_params, opt_state, ic_epoch, bc_epoch)
+
+        losses["total"].append(float(value))
+        losses["data"].append(float(data_val))
+        losses["ic"].append(float(ic_val))
+        losses["bc"].append(float(bc_val))
+        losses["physics"].append(float(pde_val))
 
     #######################################################################
     # Oppgave 5.3: Slutt

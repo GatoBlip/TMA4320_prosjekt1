@@ -104,8 +104,26 @@ def physics_loss(pinn_params, interior_points, cfg: Config):
     # Oppgave 5.2: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
-    physics_loss_val = None
+    #så egentlig på bc_loss og implementerte ca samme form på ting
+    def _pde_residual_scalar(pinn_params, x, y, t, cfg: Config):
+        def T_fn(x, y, t):
+            return forward(pinn_params["nn"], x, y, t, cfg)
+
+        # Compute spatial gradients using automatic differentiation
+        T_t = grad(T_fn, 2)(x, y, t) 
+        T_xx = grad(grad(T_fn, 0), 0)(x, y, t)
+        T_yy = grad(grad(T_fn, 1), 1)(x, y, t)
+
+
+        alpha = jnp.exp(pinn_params["log_alpha"])
+        power = jnp.exp(pinn_params["log_power"])
+
+        residual = T_t -alpha*(T_xx + T_yy) -power*cfg.is_source(x, y)
+        return residual
+
+    residuals = vmap(lambda xi, yi, ti: _pde_residual_scalar(pinn_params, xi, yi, ti, cfg))(x, y, t)
+
+    physics_loss_val = jnp.mean(residuals**2)
 
     #######################################################################
     # Oppgave 5.2: Slutt

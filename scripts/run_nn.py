@@ -37,7 +37,7 @@ def main():
         x, y, t, T_pred, title="NN prediction", save_path="output/nn/nn_animation.gif"
     )
 
-    plt.figure()
+    plt.figure("NN loss")
     plt.plot(losses["total"], label="Total loss")
     plt.plot(losses["data"], label="Data loss")
     plt.plot(losses["ic"], label="IC loss")
