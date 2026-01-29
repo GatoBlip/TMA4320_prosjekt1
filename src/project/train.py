@@ -36,7 +36,7 @@ def train_nn(
     #######################################################################
 
     #Metode 1, skjønner hva som skjer her
-
+    
     # from tqdm import tqdm
     # for _ in tqdm(range(cfg.num_epochs), desc="Training NN"):
     #     ic_epoch, key = sample_ic(key, cfg)
@@ -62,7 +62,9 @@ def train_nn(
 
 
 
-    #JIT metode, chatgpt, mye raskere, men skjønner ikke hva som skjer
+    #Metode 2
+
+    #JIT metode, chatgpt sin løsning, mye raskere, men skjønner ikke hvorfor
     def train_step(nn_params, adam_state, ic_epoch):
         def objective_fn(params):
             data_val = data_loss(params, sensor_data, cfg)
@@ -70,13 +72,13 @@ def train_nn(
             total    = cfg.lambda_data * data_val + cfg.lambda_ic * ic_val
             return total, (data_val, ic_val)
 
-        (value, (data_val, ic_val)), grads = jax.value_and_grad(
-            objective_fn, has_aux=True
-        )(nn_params)
+        #Jax bruker her automatisk derivasjon
+        (value, (data_val, ic_val)), grads = jax.value_and_grad(objective_fn, has_aux=True)(nn_params)
 
-        nn_params, adam_state = adam_step(
-            nn_params, grads, adam_state, lr=cfg.learning_rate
-        )
+        #adams algoritme, hva enn nå det er
+        nn_params, adam_state = adam_step(nn_params, grads, adam_state, lr=cfg.learning_rate)
+
+
         return nn_params, adam_state, value, data_val, ic_val
 
 
@@ -87,14 +89,11 @@ def train_nn(
         # Sample IC points OUTSIDE jit (QMC uses Python int/seed)
         ic_epoch, key = sample_ic(key, cfg)
 
-        nn_params, adam_state, value, data_val, ic_val = train_step_jit(
-            nn_params, adam_state, ic_epoch
-        )
+        nn_params, adam_state, value, data_val, ic_val = train_step_jit(nn_params, adam_state, ic_epoch)
 
         losses["total"].append(float(value))
         losses["data"].append(float(data_val))
         losses["ic"].append(float(ic_val))
-
 
 
     #######################################################################

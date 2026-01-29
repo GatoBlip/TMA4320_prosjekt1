@@ -48,6 +48,7 @@ def init_pinn_params(cfg: Config, seed: int | None = None):
 
     pinn_params["nn"] = init_nn_params(cfg, nn_key)
 
+    #må sette innenfor en array siden det ble feil shape hvis det bare var en skalar
     pinn_params["log_alpha"] = jnp.array([jnp.log(cfg.alpha)])
     pinn_params["log_power"] = jnp.array([jnp.log(cfg.source_strength)])
     pinn_params["log_k"]     = jnp.array([jnp.log(cfg.k)])
