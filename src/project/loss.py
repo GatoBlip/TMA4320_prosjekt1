@@ -31,8 +31,18 @@ def data_loss(
     # Oppgave 4.2: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
-    data_loss_val = None
+    #lar NN predikere hva temperaturen blir i alle romtidpunkt hvor vi har en sensor
+    #forward tar inn en array med punkt i romtiden (et bestemt (xi,yi,ti)) og spytter ut predikert temperatur i det punktet
+
+    T_pred = forward(nn_params, x, y, t, cfg)
+
+    #siden vi ga x,y og t (arrayer) til forward spytter den ut predikert temperatur i rekkefølgen som den går gjennom
+    #hver xi, yi og ti. Altså x, y og t er alle arrayer som når du matcher dem opp får du en array med shape (N,3)
+    #hver rad i det arrayet gir en predikert temperatur for akkurat det punket (xi,yi,ti) Dette blir en array med form
+    # (N,) som da er predikert temperatur i rekkefølgen du går gjennom punktene. T_true har samme form som dette fordi
+    #de ble matchet opp tidligere i koden (utenfor ####)
+    #dette gjør at T_pred har shape (N,) og T_true har shape (N,) og de matcher henholdsvis samme punkt
+    data_loss_val = jnp.mean((T_pred - T_true) ** 2)
 
     #######################################################################
     # Oppgave 4.2: Slutt (se også ic_loss)
@@ -62,8 +72,14 @@ def ic_loss(
     # Oppgave 4.2: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
-    ic_loss_val = None
+    #Vi lager en array som har samme størrelse som antall sensorpunkt ved initial condition
+    T_init = jnp.full((ic_points.shape[0],), cfg.T_outside) #samme som cfg.T_outside * jnp.ones(len(ic_points))
+
+    #Her gjør vi egentlig akkurat det samme som i data_loss. Vi lar forward lage sin prediksjon av temperaturen ved t=0,
+    #så trekker vi fra T_init. Begge vil ha samme form (N,) altså en array med kun tall. Posisjon er ikke viktig her,
+    #siden T_init har samme verdi overalt i arrayet.
+    T_pred = forward(nn_params, x, y, jnp.zeros_like(x), cfg)
+    ic_loss_val = jnp.mean((T_pred - T_init)**2)
 
     #######################################################################
     # Oppgave 4.2: Slutt (se også data_loss)
