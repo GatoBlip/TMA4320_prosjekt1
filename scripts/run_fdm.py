@@ -25,37 +25,28 @@ def main():
     k = 24  # tidspunkt (24 h)
 
     T_diff = Medisolasjon - Utenisolasjon
-    print(T_diff[24])
 
-    import matplotlib.pyplot as plt
+    T_diff_total_val = T_diff.sum(axis=(1, 2), keepdims=True).squeeze()
 
-    plt.figure(figsize=(8, 4))
-    im = plt.imshow(
-        T_diff,
-        origin="lower",
-        extent=[float(x.min()), float(x.max()), float(y.min()), float(y.max())],
-        aspect="auto",
-        cmap="hot",          # <-- samme type farge som FDM-plottet
-    )
-    plt.colorbar(im, label="ΔT (isolert − uisolert)")
-    plt.title(f"ΔT etter {k} h")
-    plt.xlabel("x (m)")
-    plt.ylabel("y (m)")
-    plt.tight_layout()
+    from matplotlib import pyplot as plt
+
+    plt.plot(c, T_diff_total_val)
     plt.show()
 
+    # plt.plot(T_diff_total_val[0],T_diff_total_val[1])
+    # plt.show()
 
-    print("\nGenerating FDM visualizations...")
-    plot_snapshots(
-        x,
-        y,
-        t,
-        T_fdm,
-        save_path="output/fdm/fdm_snapshots.png",
-    )
-    create_animation(
-        x, y, t, T_fdm, title="FDM", save_path="output/fdm/fdm_animation.gif"
-    )
+    # print("\nGenerating FDM visualizations...")
+    # plot_snapshots(
+    #     x,
+    #     y,
+    #     t,
+    #     T_diff,
+    #     save_path="output/diff/diff_snapshots.png",
+    # )
+    # create_animation(
+    #     x, y, t, T_diff, title="FDM_diff", save_path="output/diff/diff_animation.gif"
+    # )
 
 
 if __name__ == "__main__":
