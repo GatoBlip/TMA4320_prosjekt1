@@ -12,11 +12,11 @@ def main():
     cfg = load_config("config.yaml")
 
     print("Solving heat equation with FDM...")
-    x, y, t, T_fdm = solve_heat_equation(cfg)
+    #x, y, t, T_fdm = solve_heat_equation(cfg)
 
     from dataclasses import replace
 
-    cfg_isolert = replace(cfg, h=0)
+    cfg_isolert = replace(cfg, h=10)
     cfg_darlig_isolert = replace(cfg, h=10000.0)
 
     a,b,c, Medisolasjon = solve_heat_equation(cfg_isolert)
@@ -27,10 +27,12 @@ def main():
     T_diff = Medisolasjon - Utenisolasjon
 
     T_diff_total_val = T_diff.sum(axis=(1, 2), keepdims=True).squeeze()
+    Utenisolasjon_total_val = Utenisolasjon.sum(axis=(1, 2), keepdims=True).squeeze()
 
     from matplotlib import pyplot as plt
 
-    plt.plot(c, T_diff_total_val)
+    #plt.plot(c, T_diff_total_val)
+    plt.plot(c, Utenisolasjon_total_val)
     plt.show()
 
     # plt.plot(T_diff_total_val[0],T_diff_total_val[1])
