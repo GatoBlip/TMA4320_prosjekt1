@@ -44,8 +44,15 @@ def init_pinn_params(cfg: Config, seed: int | None = None):
     # Oppgave 5.1: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
     pinn_params = {}
+
+    pinn_params["nn"] = init_nn_params(cfg, nn_key)
+
+    #må sette innenfor en array siden det ble feil shape hvis det bare var en skalar
+    pinn_params["log_alpha"] = jnp.array([jnp.log(cfg.alpha)])
+    pinn_params["log_power"] = jnp.array([jnp.log(cfg.source_strength)])
+    pinn_params["log_k"]     = jnp.array([jnp.log(cfg.k)])
+    pinn_params["log_h"]     = jnp.array([jnp.log(cfg.h)])
 
     #######################################################################
     # Oppgave 5.1: Slutt
@@ -84,8 +91,19 @@ def forward(
     # Oppgave 4.1: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
-    out = None
+    x_norm = (x - cfg.x_min) / (cfg.x_max - cfg.x_min)
+    y_norm = (y - cfg.y_min) / (cfg.y_max - cfg.y_min)
+    t_norm = (t - cfg.t_min) / (cfg.t_max - cfg.t_min)
+
+    a = jnp.stack([x_norm, y_norm, t_norm], axis=-1)  # (N,3)
+
+    # Skjulte lag med tanh
+    for w, b in nn_params[:-1]:
+        a = jnp.tanh(a @ w + b)
+
+    # Siste lag: lineært (ingen tanh)
+    wL, bL = nn_params[-1]
+    out = (a @ wL + bL).squeeze()
 
     #######################################################################
     # Oppgave 4.1: Slutt
