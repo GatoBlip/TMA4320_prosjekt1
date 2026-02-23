@@ -71,6 +71,8 @@ def train_nn(
     return nn_params, {k: jnp.array(v) for k, v in losses.items()}
 
 
+
+
 def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
     """Train a physics-informed neural network.
 
@@ -199,7 +201,6 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
         losses["ic"].append(float(ic_val))
         losses["bc"].append(float(bc_val))
         losses["physics"].append(float(ph_val))
-
 
     #######################################################################
     # Oppgave 5.3: Slutt
