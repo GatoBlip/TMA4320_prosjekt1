@@ -71,11 +71,11 @@ def train_nn(
     return nn_params, {k: jnp.array(v) for k, v in losses.items()}
 
 
-EPS_NORM = 1e-12
+litenkonst = 1e-12
 
 def tree_l2_norm(tree):
     leaves = jax.tree_util.tree_leaves(tree)
-    return jnp.sqrt(sum([jnp.sum(x**2) for x in leaves]) + EPS_NORM)
+    return jnp.sqrt(sum([jnp.sum(x**2) for x in leaves]) + litenkonst)
 
 def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
     """Train a physics-informed neural network.
@@ -98,7 +98,6 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
     # Oppgave 5.3: Start
     #######################################################################
 
-    # Adaptive lambdas 
     lambdas = {
         "data": jnp.array(1.0), 
         "ic":   jnp.array(float(cfg.lambda_ic)),
@@ -109,7 +108,6 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
     liten  = 1e-8
 
     def train_step(pinn_params, opt_state, lambdas, interior_epoch, ic_epoch, bc_epoch):
-        #Del losses
         def loss_terms(p):
             data_val = data_loss(p["nn"], sensor_data, cfg)
             ic_val   = ic_loss(p["nn"], ic_epoch, cfg)
@@ -117,7 +115,6 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
             ph_val   = physics_loss(p, interior_epoch, cfg)
             return data_val, ic_val, bc_val, ph_val
 
-        #Loss som funksjon av nn-parametere 
         nn_fixed = pinn_params["nn"]
 
         def data_only(nn_params):
@@ -136,13 +133,11 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
             p["nn"] = nn_params
             return physics_loss(p, interior_epoch, cfg)
 
-        #Gradientnormer mht. NN-parametere
         g_data = tree_l2_norm(jax.grad(data_only)(nn_fixed))
         g_ic   = tree_l2_norm(jax.grad(ic_only)(nn_fixed))
         g_bc   = tree_l2_norm(jax.grad(bc_only)(nn_fixed))
         g_ph   = tree_l2_norm(jax.grad(ph_only)(nn_fixed))
 
-        #Data-ankret skalering
         lam_data_new = jnp.array(1.0)
         lam_ic_new   = g_data / (g_ic + liten)
         lam_bc_new   = g_data / (g_bc + liten)
@@ -155,10 +150,8 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
             "ph":   lam_ph_new,
         }
 
-        #stopp gradient gjennom lambdas
         lam = jax.lax.stop_gradient(new_lambdas)
 
-        #Total objective
         def objective_fn(p):
             data_val, ic_val, bc_val, ph_val = loss_terms(p)
             total = (
