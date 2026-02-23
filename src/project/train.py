@@ -105,13 +105,11 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
         "bc":   jnp.array(float(cfg.lambda_bc)),
         "ph":   jnp.array(float(cfg.lambda_physics)),
     }
-
-    beta = 0.95  
-    eps  = 1e-8
-    lam_min, lam_max = 1e-3, 1e3
+ 
+    liten  = 1e-8
 
     def train_step(pinn_params, opt_state, lambdas, interior_epoch, ic_epoch, bc_epoch):
-        #Del-lossene
+        #Del losses
         def loss_terms(p):
             data_val = data_loss(p["nn"], sensor_data, cfg)
             ic_val   = ic_loss(p["nn"], ic_epoch, cfg)
@@ -119,7 +117,7 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
             ph_val   = physics_loss(p, interior_epoch, cfg)
             return data_val, ic_val, bc_val, ph_val
 
-        #Loss som funksjon av nn-parametere (for gradnorm)
+        #Loss som funksjon av nn-parametere 
         nn_fixed = pinn_params["nn"]
 
         def data_only(nn_params):
@@ -146,25 +144,15 @@ def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
 
         #Data-ankret skalering
         lam_data_new = jnp.array(1.0)
-        lam_ic_new   = g_data / (g_ic + eps)
-        lam_bc_new   = g_data / (g_bc + eps)
-        lam_ph_new   = g_data / (g_ph + eps)
-
-        #Clamp for stabilitet
-        lam_ic_new = jnp.clip(lam_ic_new, lam_min, lam_max)
-        lam_bc_new = jnp.clip(lam_bc_new, lam_min, lam_max)
-        lam_ph_new = jnp.clip(lam_ph_new, lam_min, lam_max)
-
-        # EMA-glatting
-        lam_ic = beta * lambdas["ic"] + (1.0 - beta) * lam_ic_new
-        lam_bc = beta * lambdas["bc"] + (1.0 - beta) * lam_bc_new
-        lam_ph = beta * lambdas["ph"] + (1.0 - beta) * lam_ph_new
+        lam_ic_new   = g_data / (g_ic + liten)
+        lam_bc_new   = g_data / (g_bc + liten)
+        lam_ph_new   = g_data / (g_ph + liten)
 
         new_lambdas = {
             "data": lam_data_new,
-            "ic":   lam_ic,
-            "bc":   lam_bc,
-            "ph":   lam_ph,
+            "ic":   lam_ic_new,
+            "bc":   lam_bc_new,
+            "ph":   lam_ph_new,
         }
 
         #stopp gradient gjennom lambdas
