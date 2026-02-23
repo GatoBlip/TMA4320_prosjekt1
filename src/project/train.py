@@ -71,7 +71,11 @@ def train_nn(
     return nn_params, {k: jnp.array(v) for k, v in losses.items()}
 
 
+EPS_NORM = 1e-12
 
+def tree_l2_norm(tree):
+    leaves = jax.tree_util.tree_leaves(tree)
+    return jnp.sqrt(sum([jnp.sum(x**2) for x in leaves]) + EPS_NORM)
 
 def train_pinn(sensor_data: jnp.ndarray, cfg: Config) -> tuple[dict, dict]:
     """Train a physics-informed neural network.
